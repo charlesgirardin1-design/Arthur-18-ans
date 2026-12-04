@@ -22,3 +22,7 @@ main > section { content-visibility: auto; contain-intrinsic-size: auto 1000px; 
 .perf-lite .film__beam { animation: none; }
 .perf-lite .frame__img img, .perf-lite .frame.current .frame__img img { filter: none; }
 .film__strip { contain: layout paint; }
+
+/* bulldog : s'efface pendant le défilement sur mobile */
+.bulldog { transition: opacity .35s, translate .45s cubic-bezier(.3,1.4,.5,1); }
+.bulldog.dog-away { opacity: 0 !important; translate: 0 60px; pointer-events: none; }
