@@ -476,8 +476,16 @@
     const lines = P.chien.repliques || ["WOUF !"];
     let li = 0, busy = false, chasing = false;
     const small = () => innerWidth < 640;
-    const dog = new DOG.Dog($("#dogCanvas"), { scale: small() ? 0.2 : 0.3, x: -300, mover: dogEl });
-    addEventListener("resize", () => dog.setScale(small() ? 0.2 : 0.3));
+    const dog = new DOG.Dog($("#dogCanvas"), { scale: small() ? 0.16 : 0.3, x: -300, mover: dogEl });
+    // sur mobile, il s'efface pendant le défilement pour ne rien cacher, et revient à l'arrêt
+    let scrollHideT = 0;
+    addEventListener("scroll", () => {
+      if (!small() || chasing) return;
+      dogEl.classList.add("dog-away");
+      clearTimeout(scrollHideT);
+      scrollHideT = setTimeout(() => dogEl.classList.remove("dog-away"), 1400);
+    }, { passive: true });
+    addEventListener("resize", () => dog.setScale(small() ? 0.16 : 0.3));
     const home = () => 8;
     const wait = ms => new Promise(r => setTimeout(r, ms));
     function say(bub) {
@@ -522,6 +530,7 @@
     }
     async function stroll() {                  // promenade : il traverse l'écran au pas, s'arrête, repart
       if (busy || chasing || reduceMotion || document.hidden || !document.body.classList.contains("entered")) return;
+      if (small()) return;                     // sur mobile, il reste dans son coin
       busy = true;
       const maxX = Math.max(home(), innerWidth - dog.width - 8);
       let to = home() + Math.random() * (maxX - home());

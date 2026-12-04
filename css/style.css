@@ -1253,7 +1253,7 @@ body.entered .bulldog { opacity: 1; pointer-events: auto; }
 .jg-card__bar { position: relative; width: min(280px, 80%); height: 10px; margin-bottom: .9rem; border-radius: 99px; background: rgba(255,255,255,.12); }
 .jg-card__bar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--p, 0%); border-radius: inherit; background: linear-gradient(90deg, var(--red), var(--gold)); box-shadow: 0 0 12px rgba(245,197,66,.5); transition: width 1s var(--ease-out) .3s; }
 .jg-card__bar span { position: absolute; right: 0; top: 14px; font-size: .72rem; color: var(--muted); letter-spacing: .08em; }
-.jg-card__tip { font-size: .82rem; color: var(--muted); max-width: 34ch; line-height: 1.4; }
+.jg-card__tip { font-size: .82rem; color: #d6dbf2; max-width: 34ch; line-height: 1.4; background: rgba(5,10,34,.86); padding: .45rem .8rem; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
 .jg-card__tip b { color: var(--gold); }
 @media (max-width: 640px) { .jg-card { gap: .5rem; } .jg-card__tip { font-size: .76rem; } .juggle__overlay.end .jg-card__tip { display: none; } .jg-card__big { font-size: clamp(3.4rem, 16vw, 7.5rem); } .jg-card__stats li { padding: .3rem .6rem; } }
 
