@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/motion.css" />
   <link rel="stylesheet" href="css/decor.css" />
+  <link rel="stylesheet" href="css/penalty.css" />
   <link rel="stylesheet" href="css/perf.css" />
   <link rel="preload" as="image" href="images/decor/tunnel-m.webp" media="(max-width: 700px)" />
   <link rel="preload" as="image" href="images/decor/tunnel.webp" media="(min-width: 701px)" />
@@ -327,7 +328,7 @@
       <header class="sh">
         <div class="sh__meta"><span class="sh__num">07</span><span class="sh__kicker">Séance de tirs au but</span></div>
         <h2 class="sh__title">À toi de tirer</h2>
-        <p class="sh__lead">5 tirs pour battre le gardien. Clique (ou tape) dans un coin du but pour viser : le dernier tir se joue au ralenti.</p>
+        <p class="sh__lead">5 tirs pour battre le gardien. Clique (ou tape) dans un coin du but pour viser : le dernier tir se joue au ralenti, avec replay.</p>
       </header>
       <div class="penalty">
         <div class="pk-scene" id="pkScene">
@@ -335,11 +336,13 @@
             <canvas class="pk-pitch" id="pkPitch" aria-hidden="true"></canvas>
             <canvas class="pk-crowd" id="pkCrowd" aria-hidden="true"></canvas>
             <div class="pk-lights" aria-hidden="true"><i></i><i></i></div>
-            <div class="pk-boards" id="pkBoards" aria-hidden="true"><div class="pk-boards__track"><span>JOYEUX ANNIVERSAIRE ARTHUR</span><span>18 ANS</span><span>20.12.2008</span><span>ICI C'EST ARTHUR</span><span>JOYEUX ANNIVERSAIRE ARTHUR</span><span>18 ANS</span><span>20.12.2008</span><span>ICI C'EST ARTHUR</span></div></div>
+            <div class="pk-boards" id="pkBoards" aria-hidden="true"><div class="pk-boards__flash" id="pkBoardsFlash"></div><div class="pk-boards__track"><span>JOYEUX ANNIVERSAIRE ARTHUR</span><span>18 ANS</span><span>20.12.2008</span><span>ICI C'EST ARTHUR</span><span>JOYEUX ANNIVERSAIRE ARTHUR</span><span>18 ANS</span><span>20.12.2008</span><span>ICI C'EST ARTHUR</span></div></div>
+            <div class="pk-boards-glow" id="pkBoardsGlow" aria-hidden="true"></div>
             <canvas class="pk-net" id="pkNet" aria-hidden="true"></canvas>
             <div class="goal" id="goal">
               <div class="keeper" id="keeper"><div class="keeper__fig" id="keeperFig"></div></div>
               <div class="goal__zones" id="goalZones"></div>
+              <div class="pk-aim" id="pkAim" aria-hidden="true"><i></i><b></b></div>
               <p class="goal__hint" id="pkHint" aria-hidden="true">Choisis ton coin</p>
             </div>
             <div class="pk-ball-shadow" id="pkShadow" aria-hidden="true"></div>
@@ -349,21 +352,28 @@
           </div>
           <div class="pk-flash" id="pkFlash" aria-hidden="true"></div>
           <div class="pk-letterbox" aria-hidden="true"><i></i><i></i></div>
+          <div class="pk-vignette" aria-hidden="true"></div>
+          <div class="pk-grain" aria-hidden="true"></div>
           <div class="pk-bug">
             <span class="pk-bug__live"><i></i>DIRECT</span>
-            <span class="pk-bug__team">ARTHUR</span>
+            <span class="pk-bug__team"><img src="images/logo/logo.jpg" alt="" width="40" height="40" loading="lazy" />ARTHUR</span>
             <span class="pk-bug__dots" id="pkDots"></span>
             <b class="pk-bug__score" id="pkGoals">0</b>
             <span class="pk-bug__shots">TIR <b id="pkShots">0/5</b></span>
           </div>
-          <div class="pk-tag" id="pkTag" aria-hidden="true"><b>REPLAY</b><span>RALENTI</span></div>
-          <div class="banner" id="pkMsg" aria-live="polite"><b></b><small></small></div>
+          <div class="pk-tag" id="pkTag" aria-hidden="true"><b>REPLAY</b><span>RALENTI</span><em id="pkTC">01:14:21</em></div>
+          <div class="pk-lower" id="pkLower" aria-hidden="true"><b></b><span></span></div>
+          <div class="pk-title" id="pkTitle" aria-hidden="true"><div class="pk-title__in"><img src="images/logo/logo.jpg" alt="" width="90" height="90" loading="lazy" /><p class="pk-title__k">Séance de tirs au but</p><p class="pk-title__t">ARTHUR <i>#18</i> <small>vs</small> LE GARDIEN</p></div></div>
+          <div class="pk-stinger" id="pkStinger" aria-hidden="true"><i></i><i></i><i></i><b><img src="images/logo/logo.jpg" alt="" width="64" height="64" loading="lazy" />REPLAY</b></div>
+          <div class="pk-kin" id="pkMsg" aria-live="polite"><b></b><small></small></div>
           <div class="pk-result" id="pkResult" hidden>
             <div class="pk-result__card">
               <p class="pk-result__kicker">Fin de la séance</p>
               <p class="pk-result__score"><b id="pkResScore">0</b><span>/5</span></p>
+              <p class="pk-result__stars" id="pkResStars" aria-hidden="true"></p>
               <p class="pk-result__title" id="pkResTitle"></p>
               <div class="pk-result__shots" id="pkResShots"></div>
+              <div class="pk-result__stats" id="pkResStats"></div>
               <p class="pk-result__sub" id="pkResSub"></p>
               <button class="btn" id="pkReset">Rejouer la séance</button>
             </div>

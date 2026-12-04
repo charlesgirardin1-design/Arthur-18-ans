@@ -157,10 +157,118 @@ window.SFX = (() => {
     setTimeout(() => { try { c.src.stop(); c.lfo.stop(); } catch (e) {} }, 700);
   }
 
+  /* ---------- sons du jeu de tirs au but ---------- */
+  // niveau de l'ambiance de stade (0 = silence tendu, 1 = normal, 2.5 = grondement)
+  function crowdLevel(level = 1, secs = 0.8) {
+    if (!on() || !crowd) return;
+    const g = crowd.g.gain, t = ctx.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(0.035 * level, t + secs);
+  }
+  // souffle du ballon qui fend l'air
+  function whoosh(power = 1) {
+    if (!on()) return;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.8);
+    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.8;
+    bp.frequency.setValueAtTime(500, t); bp.frequency.exponentialRampToValueAtTime(2600, t + 0.35);
+    const g = ctx.createGain();
+    src.connect(bp); bp.connect(g); g.connect(master);
+    env(g, t, 0.06, 0.22 * power, 0.45);
+    src.start(t); src.stop(t + 0.6);
+  }
+  // le ballon fait trembler les mailles
+  function net() {
+    if (!on()) return;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.6);
+    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2200;
+    const g = ctx.createGain();
+    src.connect(hp); hp.connect(g); g.connect(master);
+    env(g, t, 0.005, 0.28, 0.42);
+    src.start(t); src.stop(t + 0.5);
+    kick(0.55);
+  }
+  // claquement sourd du gant
+  function glove() {
+    if (!on()) return;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(0.3);
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900;
+    const g = ctx.createGain();
+    src.connect(lp); lp.connect(g); g.connect(master);
+    env(g, t, 0.003, 0.7, 0.16);
+    src.start(t); src.stop(t + 0.25);
+    kick(0.8);
+  }
+  // « tooong » métallique du poteau : partiels inharmoniques
+  function clang() {
+    if (!on()) return;
+    const t = ctx.currentTime;
+    [[523, .22, 1.6], [1307, .14, 1.1], [2141, .09, .8], [3177, .06, .55], [4410, .04, .4]].forEach(([f, a, d]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f * (1 + (Math.random() - .5) * .01);
+      o.connect(g); g.connect(master); env(g, t, 0.002, a, d);
+      o.start(t); o.stop(t + d + 0.05);
+    });
+  }
+  // battement de cœur (tir décisif)
+  function heartbeat() {
+    if (!on()) return;
+    [0, 0.22].forEach((d, i) => {
+      const t = ctx.currentTime + d;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(i ? 52 : 60, t); o.frequency.exponentialRampToValueAtTime(34, t + 0.16);
+      o.connect(g); g.connect(master); env(g, t, 0.01, i ? 0.4 : 0.55, 0.2);
+      o.start(t); o.stop(t + 0.3);
+    });
+  }
+  // corne de stade après un but
+  function horn() {
+    if (!on()) return;
+    const t = ctx.currentTime;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1500; lp.connect(master);
+    [233, 277, 349].forEach(f => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), v = ctx.createOscillator(), vg = ctx.createGain();
+      o.type = "sawtooth"; o.frequency.value = f; v.frequency.value = 5.5; vg.gain.value = 3; v.connect(vg); vg.connect(o.frequency);
+      o.connect(g); g.connect(lp);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.08);
+      g.gain.setValueAtTime(0.06, t + 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+      [o, v].forEach(n => { n.start(t); n.stop(t + 1.25); });
+    });
+  }
+  // tambours des supporters : boum · boum · boum-boum-boum
+  function drums(vol = 1) {
+    if (!on()) return;
+    [0, .42, .84, 1.05, 1.26].forEach(d => {
+      const t = ctx.currentTime + d;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.18);
+      o.connect(g); g.connect(master); env(g, t, 0.004, 0.32 * vol, 0.24);
+      o.start(t); o.stop(t + 0.3);
+    });
+  }
+  // grosse clameur de but : plusieurs voix (formants « aaah ») + souffle
+  function roar(power = 1) {
+    if (!on()) return;
+    const t = ctx.currentTime;
+    [[700, .9, .34], [1150, 1.1, .26], [2500, 1.3, .14]].forEach(([f, q, a]) => {
+      const src = ctx.createBufferSource(); src.buffer = noiseBuffer(4.5);
+      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = q;
+      const g = ctx.createGain();
+      src.connect(bp); bp.connect(g); g.connect(master);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a * power, t + 0.18);
+      g.gain.setValueAtTime(a * power, t + 1.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 4.2);
+      bp.frequency.linearRampToValueAtTime(f * 1.15, t + 0.6);
+      src.start(t); src.stop(t + 4.4);
+    });
+  }
+
   function setEnabled(v) {
     enabled = v;
     if (v) { ensure(); crowdStart(); } else crowdStop();
   }
 
-  return { setEnabled, get enabled() { return enabled; }, whistle, cheer, ooh, kick, pop, fanfare, boom, bark };
+  return { setEnabled, get enabled() { return enabled; }, whistle, cheer, ooh, kick, pop, fanfare, boom, bark,
+    crowdLevel, whoosh, net, glove, clang, heartbeat, horn, drums, roar };
 })();

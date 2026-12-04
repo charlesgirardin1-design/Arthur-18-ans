@@ -79,6 +79,15 @@ window.FIG = (() => {
     set:     { head: [100, 64], neck: [100, 82], shL: [77, 99], shR: [123, 99], elL: [54, 128], elR: [146, 128], wrL: [50, 158], wrR: [150, 158], hipL: [87, 182], hipR: [113, 182], knL: [58, 222], knR: [142, 222], anL: [54, 268], anR: [146, 268], toeL: [42, 281], toeR: [158, 281] },
     // poings serrés vers le ciel après un arrêt
     celebrate: { head: [100, 38], neck: [100, 56], shL: [78, 74], shR: [122, 74], elL: [62, 42], elR: [138, 42], wrL: [58, 10], wrR: [142, 10], hipL: [89, 158], hipR: [111, 158], knL: [76, 210], knR: [124, 210], anL: [70, 264], anR: [130, 264], toeL: [58, 278], toeR: [142, 278] },
+    // provocation : grands bras qui s'agitent pour déstabiliser le tireur
+    taunt1:  { head: [100, 40], neck: [100, 58], shL: [78, 77], shR: [122, 77], elL: [50, 56], elR: [150, 56], wrL: [30, 28], wrR: [170, 28], hipL: [89, 160], hipR: [111, 160], knL: [70, 212], knR: [130, 212], anL: [64, 266], anR: [136, 266], toeL: [52, 280], toeR: [148, 280] },
+    taunt2:  { head: [100, 44], neck: [100, 62], shL: [78, 81], shR: [122, 81], elL: [48, 72], elR: [152, 72], wrL: [22, 60], wrR: [178, 60], hipL: [89, 164], hipR: [111, 164], knL: [69, 214], knR: [131, 214], anL: [64, 266], anR: [136, 266], toeL: [52, 280], toeR: [148, 280] },
+    // il frappe ses gants l'un contre l'autre
+    clap:    { head: [100, 42], neck: [100, 60], shL: [78, 79], shR: [122, 79], elL: [68, 118], elR: [132, 118], wrL: [95, 102], wrR: [105, 102], hipL: [89, 162], hipR: [111, 162], knL: [72, 212], knR: [128, 212], anL: [67, 266], anR: [133, 266], toeL: [55, 280], toeR: [145, 280] },
+    // charge avant la détente
+    load:    { head: [100, 78], neck: [100, 96], shL: [77, 112], shR: [123, 112], elL: [56, 140], elR: [144, 140], wrL: [56, 168], wrR: [144, 168], hipL: [87, 194], hipR: [113, 194], knL: [56, 230], knR: [144, 230], anL: [54, 270], anR: [146, 270], toeL: [42, 282], toeR: [158, 282] },
+    // au sol, jambes repliées (après un but encaissé)
+    sprawl:  { head: [100, 46], neck: [100, 64], shL: [84, 80], shR: [116, 80], elL: [70, 48], elR: [134, 56], wrL: [66, 14], wrR: [148, 34], hipL: [92, 162], hipR: [108, 162], knL: [84, 212], knR: [124, 204], anL: [92, 262], anR: [116, 252], toeL: [88, 276], toeR: [106, 262] },
   };
   const KICKER = {
     stand: { head: [100, 40], neck: [100, 58], shL: [76, 78], shR: [124, 78], elL: [64, 118], elR: [136, 118], wrL: [63, 152], wrR: [137, 152], hipL: [89, 162], hipR: [111, 162], knL: [85, 214], knR: [115, 214], anL: [85, 266], anR: [115, 266], toeL: [85, 279], toeR: [115, 279] },
@@ -95,7 +104,23 @@ window.FIG = (() => {
     celebrate2:{ head: [100, 30], neck: [100, 48], shL: [76, 68], shR: [124, 68], elL: [62, 36], elR: [140, 46], wrL: [56, 2], wrR: [160, 20], hipL: [89, 152], hipR: [111, 152], knL: [82, 198], knR: [120, 206], anL: [84, 246], anR: [122, 254], toeL: [84, 258], toeR: [122, 268] },
     // les mains sur la tête après un raté
     despair: { head: [100, 46], neck: [100, 63], shL: [77, 82], shR: [123, 82], elL: [58, 52], elR: [142, 52], wrL: [84, 30], wrR: [116, 30], hipL: [89, 164], hipR: [111, 164], knL: [86, 216], knR: [114, 216], anL: [86, 268], anR: [114, 268], toeL: [86, 281], toeR: [114, 281] },
+    // respiration au repos
+    standB: { head: [100, 42], neck: [100, 60], shL: [76, 80], shR: [124, 80], elL: [63, 120], elR: [137, 120], wrL: [62, 154], wrR: [138, 154], hipL: [89, 163], hipR: [111, 163], knL: [85, 215], knR: [115, 215], anL: [85, 266], anR: [115, 266], toeL: [85, 279], toeR: [115, 279] },
+    // concentration : buste penché, prêt à s'élancer
+    ready: { head: [98, 50], neck: [99, 67], shL: [76, 87], shR: [122, 86], elL: [61, 122], elR: [139, 120], wrL: [60, 152], wrR: [141, 150], hipL: [89, 167], hipR: [111, 167], knL: [85, 217], knR: [116, 216], anL: [84, 266], anR: [117, 266], toeL: [84, 279], toeR: [117, 279] },
+    // phases de suspension de la foulée (cycle de course en 4 temps)
+    runP1: { head: [100, 34], neck: [100, 52], shL: [76, 73], shR: [124, 73], elL: [64, 108], elR: [136, 108], wrL: [62, 138], wrR: [138, 138], hipL: [89, 156], hipR: [111, 156], knL: [87, 208], knR: [113, 214], anL: [87, 262], anR: [116, 240], toeL: [87, 276], toeR: [117, 250] },
+    runP2: { head: [100, 34], neck: [100, 52], shL: [76, 73], shR: [124, 73], elL: [64, 108], elR: [136, 108], wrL: [62, 138], wrR: [138, 138], hipL: [89, 156], hipR: [111, 156], knL: [87, 214], knR: [113, 208], anL: [84, 240], anR: [113, 262], toeL: [83, 250], toeR: [113, 276] },
+    // célébrations
+    plane: { head: [100, 40], neck: [100, 58], shL: [76, 78], shR: [124, 78], elL: [44, 84], elR: [156, 84], wrL: [12, 92], wrR: [188, 92], hipL: [89, 160], hipR: [111, 160], knL: [88, 198], knR: [116, 222], anL: [93, 236], anR: [121, 266], toeL: [93, 242], toeR: [122, 280] },
+    point: { head: [100, 34], neck: [100, 53], shL: [76, 73], shR: [124, 73], elL: [72, 40], elR: [128, 40], wrL: [68, 4], wrR: [132, 4], hipL: [89, 158], hipR: [111, 158], knL: [85, 210], knR: [115, 210], anL: [84, 263], anR: [116, 263], toeL: [84, 277], toeR: [116, 277] },
+    kneel: { head: [100, 98], neck: [100, 116], shL: [76, 134], shR: [124, 134], elL: [52, 106], elR: [148, 106], wrL: [40, 72], wrR: [160, 72], hipL: [89, 212], hipR: [111, 212], knL: [82, 270], knR: [118, 270], anL: [80, 282], anR: [120, 282], toeL: [80, 292], toeR: [120, 292] },
+    // mains sur les genoux après un raté
+    sad: { head: [100, 84], neck: [100, 100], shL: [78, 114], shR: [122, 114], elL: [70, 152], elR: [130, 152], wrL: [80, 196], wrR: [120, 196], hipL: [89, 170], hipR: [111, 170], knL: [82, 214], knR: [118, 214], anL: [80, 266], anR: [120, 266], toeL: [80, 279], toeR: [120, 279] },
   };
+
+  // avion, foulée opposée : mêmes bras, jambes de la phase « run2 »
+  KICKER.plane2 = Object.assign({}, KICKER.plane, { knL: KICKER.run2.knL, knR: KICKER.run2.knR, anL: KICKER.run2.anL, anR: KICKER.run2.anR, toeL: KICKER.run2.toeL, toeR: KICKER.run2.toeR });
 
   const KITS = {
     keeper: { j1: "#e6ff5c", j2: "#b8d92a", j3: "#7d9a12", shorts: "#15171f", shorts2: "#2a2e3a", sock: "#c9e83a", band: "#15171f", skin1: "#f2c9a0", skin2: "#d9a173", skin3: "#b77e55", hair: "#2a1a10", boot: "#111317", boot2: "#e30613", glove: true, long: true, number: "1", numColor: "#3a4a08" },
@@ -110,11 +135,37 @@ window.FIG = (() => {
       <linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e9ecf2"/><stop offset="1" stop-color="#aab1c0"/></linearGradient>
       <radialGradient id="${id}f" cx="42%" cy="38%" r="70%"><stop offset="0" stop-color="${K.skin1}"/><stop offset=".7" stop-color="${K.skin2}"/><stop offset="1" stop-color="${K.skin3}"/></radialGradient>
       <radialGradient id="${id}hr" cx="45%" cy="30%" r="80%"><stop offset="0" stop-color="${K.hair}" stop-opacity=".85"/><stop offset="1" stop-color="#0c0704"/></radialGradient>
+      <radialGradient id="${id}tv" cx="30%" cy="12%" r="95%"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>
       <filter id="${id}sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-opacity=".35"/></filter>
     </defs>`;
   }
 
-  function draw(p, K, id, view) {
+  /* lumière des projecteurs (en haut à gauche) : reflet + ombre propre le long d'un membre */
+  const LX = -0.55, LY = -0.83;
+  function shade(a, b, w1, w2) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+    let nx = -dy / L, ny = dx / L;
+    if (nx * LX + ny * LY < 0) { nx = -nx; ny = -ny; }
+    const o1 = w1 * 0.24, o2 = w2 * 0.24;
+    const hi = cap([a[0] + nx * o1, a[1] + ny * o1], [b[0] + nx * o2, b[1] + ny * o2], w1 * 0.3, w2 * 0.3);
+    const lo = cap([a[0] - nx * o1 * 1.1, a[1] - ny * o1 * 1.1], [b[0] - nx * o2 * 1.1, b[1] - ny * o2 * 1.1], w1 * 0.34, w2 * 0.34);
+    return P(lo, "rgba(0,0,0,.2)") + P(hi, "rgba(255,255,255,.2)");
+  }
+  function leg(p, sd, K, id, line, J, S, H, SK) {
+    const hip = p["hip" + sd], kn = p["kn" + sd], an = p["an" + sd], toe = p["toe" + sd];
+    let s = "";
+    s += P(cap(hip, kn, 23, 16), S, line) + shade(hip, kn, 23, 16);
+    s += P(cap(kn, an, 16, 10.5), S, line);
+    s += P(cap(pt(kn, an, 0.18), an, 16.5, 11.5), SK, line) + shade(pt(kn, an, 0.2), an, 16.5, 11.5);   // chaussette
+    s += P(band(kn, an, 0.2, 0.3, 15.6), K.band);                                                      // bande
+    s += P(cap(an, toe, 12, 10), K.boot, line);                                                        // chaussure
+    s += P(cap(pt(an, toe, 0.15), pt(an, toe, 0.75), 4, 3.5), K.boot2);
+    s += P(cap(pt(an, toe, 0.1), pt(an, toe, 0.9), 3, 2), "rgba(255,255,255,.35)");                     // reflet du cuir
+    s += P(cap(hip, pt(hip, kn, 0.42), 28, 23), H, line) + shade(hip, pt(hip, kn, 0.42), 28, 23);     // short
+    return s;
+  }
+
+  function draw(p, K, id, view, ghosts) {
     const line = 'stroke="rgba(0,0,0,.28)" stroke-width="1" stroke-linejoin="round"';
     const J = `url(#${id}j)`, S = `url(#${id}s)`, H = `url(#${id}h)`, SK = `url(#${id}k)`;
     let s = "";
@@ -122,17 +173,10 @@ window.FIG = (() => {
     const gy = Math.max(p.toeL[1], p.toeR[1]) + 6;
     s += `<ellipse cx="${((p.toeL[0] + p.toeR[0]) / 2).toFixed(1)}" cy="${gy.toFixed(1)}" rx="${(Math.abs(p.toeR[0] - p.toeL[0]) / 2 + 20).toFixed(1)}" ry="5" fill="rgba(0,0,0,.28)"/>`;
 
+    // traînées de flou de la jambe de frappe (images précédentes, très transparentes)
+    if (ghosts) ghosts.forEach((g, i) => { s += `<g opacity="${(0.12 + i * 0.1).toFixed(2)}">${leg(g, "R", K, id, "", J, S, H, SK)}</g>`; });
     // jambes
-    for (const sd of ["L", "R"]) {
-      const hip = p["hip" + sd], kn = p["kn" + sd], an = p["an" + sd], toe = p["toe" + sd];
-      s += P(cap(hip, kn, 23, 16), S, line);
-      s += P(cap(kn, an, 16, 10.5), S, line);
-      s += P(cap(pt(kn, an, 0.18), an, 16.5, 11.5), SK, line);              // chaussette
-      s += P(band(kn, an, 0.2, 0.3, 15.6), K.band);                         // bande
-      s += P(cap(an, toe, 12, 10), K.boot, line);                          // chaussure
-      s += P(cap(pt(an, toe, 0.15), pt(an, toe, 0.75), 4, 3.5), K.boot2);
-      s += P(cap(hip, pt(hip, kn, 0.42), 28, 23), H, line);               // short
-    }
+    for (const sd of ["L", "R"]) s += leg(p, sd, K, id, line, J, S, H, SK);
     // bassin
     const wL = add(p.hipL, -13, -16), wR = add(p.hipR, 13, -16);
     const cr = add(pt(p.hipL, p.hipR, 0.5), 0, 12);
@@ -145,6 +189,8 @@ window.FIG = (() => {
     const midL = add(pt(tL, bL, 0.5), 3, 0), midR = add(pt(tR, bR, 0.5), -3, 0);
     const torso = `M${f(tL)} Q${f(add(pt(tL, tR, 0.5), 0, -6))} ${f(tR)} Q${f(midR)} ${f(bR)} L${f(bL)} Q${f(midL)} ${f(tL)} Z`;
     s += `<path d="${torso}" fill="${J}" ${line}/>`;
+    // modelé du torse : reflet sur l'épaule éclairée, ombre sous les côtes
+    s += `<path d="${torso}" fill="url(#${id}tv)"/>`;
     if (K.stripe) {
       // bande centrale rouge façon maillot parisien (dos)
       const cT = pt(tL, tR, 0.5), cB = pt(bL, bR, 0.5);
@@ -192,12 +238,12 @@ window.FIG = (() => {
     for (const sd of ["L", "R"]) {
       const sh = p["sh" + sd], el = p["el" + sd], wr = p["wr" + sd];
       if (K.long) {
-        s += P(cap(sh, el, 17, 14), J, line);
-        s += P(cap(el, wr, 14, 12), J, line);
+        s += P(cap(sh, el, 17, 14), J, line) + shade(sh, el, 17, 14);
+        s += P(cap(el, wr, 14, 12), J, line) + shade(el, wr, 14, 12);
       } else {
-        s += P(cap(sh, el, 15, 12.5), S, line);
-        s += P(cap(el, wr, 12.5, 10), S, line);
-        s += P(cap(sh, pt(sh, el, 0.55), 19, 16), J, line);
+        s += P(cap(sh, el, 15, 12.5), S, line) + shade(sh, el, 15, 12.5);
+        s += P(cap(el, wr, 12.5, 10), S, line) + shade(el, wr, 12.5, 10);
+        s += P(cap(sh, pt(sh, el, 0.55), 19, 16), J, line) + shade(sh, pt(sh, el, 0.55), 19, 16);
         s += P(band(sh, el, 0.46, 0.53, 16.6), K.stripe || K.j3);
       }
       if (K.glove) {
@@ -227,9 +273,13 @@ window.FIG = (() => {
       this.g = host.querySelector("g");
       this.pose = JSON.parse(JSON.stringify(this.poses[kind === "keeper" ? "ready" : "stand"]));
       this.anim = null;
+      this.ghost = false; this.hist = [];   // flou de mouvement (jambe de frappe)
       this.render();
     }
-    render() { this.g.innerHTML = draw(this.pose, this.K, this.id, this.view); }
+    render() {
+      const gh = this.ghost && this.hist.length ? this.hist : null;
+      this.g.innerHTML = draw(this.pose, this.K, this.id, this.view, gh);
+    }
     set(name) { this.cancel(); this.pose = JSON.parse(JSON.stringify(this.poses[name])); this.render(); }
     cancel() { if (this.anim) { cancelAnimationFrame(this.anim.raf); this.anim.resolve(); this.anim = null; } }
     to(name, ms = 300, ease = easeOut) {
@@ -245,6 +295,8 @@ window.FIG = (() => {
           const t = Math.min(1, el / ms), e = ease(t);
           if (this.maxFps && t < 1 && now - lastR < 1000 / this.maxFps) { a.raf = requestAnimationFrame(step); return; }
           lastR = now;
+          if (this.ghost) { this.hist.push({ hipR: this.pose.hipR, knR: this.pose.knR, anR: this.pose.anR, toeR: this.pose.toeR }); if (this.hist.length > 2) this.hist.shift(); }
+          else if (this.hist.length) this.hist = [];
           for (const k in target) this.pose[k] = pt(from[k], target[k], e);
           this.render();
           if (t < 1) a.raf = requestAnimationFrame(step); else { this.anim = null; resolve(); }
