@@ -1,0 +1,79 @@
+/* =====================================================================
+   DÉCORS PHOTORÉALISTES (images/decor/, générées via Figma)
+   Les photos servent de fond ; toutes les animations existantes
+   (projecteurs, flashs, arches, feux d'artifice…) restent par-dessus.
+   ===================================================================== */
+:root {
+  --d-stade: url("../images/decor/stade.webp");
+  --d-tunnel: url("../images/decor/tunnel.webp");
+  --d-vestiaire: url("../images/decor/vestiaire.webp");
+  --d-ciel: url("../images/decor/ciel.webp");
+}
+@media (max-width: 700px) {
+  :root {
+    --d-stade: url("../images/decor/stade-m.webp");
+    --d-tunnel: url("../images/decor/tunnel-m.webp");
+    --d-vestiaire: url("../images/decor/vestiaire-m.webp");
+    --d-ciel: url("../images/decor/ciel-m.webp");
+  }
+}
+
+/* ---------- INTRO : le couloir des joueurs ---------- */
+.intro__photo {
+  position: absolute; inset: -4%;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 50%, rgba(2,4,15,.25), rgba(2,4,15,.7) 100%),
+    var(--d-tunnel) 50% 50% / cover no-repeat;
+  animation: tunnelWalk 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes tunnelWalk { from { transform: scale(1); } to { transform: scale(1.14); } }
+.intro__floor, .intro__end { display: none; }
+.intro__tunnel::before { opacity: .45; }
+.intro__arches { opacity: .32; }
+/* au clic, on « avance » vers la lumière du terrain */
+.intro.leaving .intro__photo { animation: none; transform: scale(1.6); filter: brightness(1.8); transition: transform 1.2s cubic-bezier(.6,0,.85,.3), filter 1.2s ease; }
+
+/* ---------- ACCUEIL : le stade de nuit ---------- */
+.hero__photo {
+  inset: -6% -4%; z-index: -6;
+  background:
+    linear-gradient(180deg, rgba(3,6,22,.55) 0%, rgba(3,6,22,.2) 30%, rgba(3,6,22,.35) 62%, rgba(3,6,22,.9) 100%),
+    var(--d-stade) 50% 42% / cover no-repeat;
+  translate: calc(var(--mx) * -10px) calc(var(--my) * -6px + var(--sy) * .4px);
+  animation: stadeDrift 28s ease-in-out infinite alternate;
+}
+@keyframes stadeDrift { from { transform: scale(1.02); } to { transform: scale(1.09); } }
+/* les anciens fonds dessinés s'effacent derrière la photo */
+.hero__sky { background: radial-gradient(ellipse 55% 42% at 50% 0%, rgba(150,180,255,.22), transparent 70%); }
+.hero__stands { background: none; border-top: 0; }
+.hero__pitch { display: none; }
+/* rampes de projecteurs : seul le halo reste, la photo fournit les lampes */
+.flood__bank { background: none; border: 0; box-shadow: none; }
+.flood__bank::after { display: none; }
+
+/* ---------- CASIER : le vestiaire ---------- */
+#casier.section--locker {
+  background:
+    linear-gradient(180deg, rgba(10,11,17,.9) 0%, rgba(12,13,20,.42) 30%, rgba(12,13,20,.5) 70%, rgba(10,11,17,.94) 100%),
+    var(--d-vestiaire) 50% 40% / cover no-repeat, #11131c;
+}
+
+/* ---------- FINALE : ciel de feux d'artifice ---------- */
+.finale__photo {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5,10,34,.6) 0%, rgba(5,10,34,.1) 40%, rgba(0,0,0,.25) 100%),
+    var(--d-ciel) 50% 100% / cover no-repeat;
+}
+/* respiration lumineuse de la fumée (opacité seule : rendu sur la carte graphique) */
+.finale__photo::after { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; animation: cielGlow 6s ease-in-out infinite alternate; }
+@keyframes cielGlow { from { opacity: .22; } to { opacity: 0; } }
+.finale__sky { opacity: .5; }
+.finale__mast { display: none; }
+
+/* ---------- économies ---------- */
+.perf-lite .intro__photo, .perf-lite .hero__photo, .perf-lite .finale__photo::after { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .intro__photo, .hero__photo, .finale__photo::after { animation: none; }
+}
