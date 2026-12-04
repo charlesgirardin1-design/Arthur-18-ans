@@ -21,7 +21,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;800&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/motion.css" />
+  <link rel="stylesheet" href="css/decor.css" />
   <link rel="stylesheet" href="css/perf.css" />
+  <link rel="preload" as="image" href="images/decor/tunnel-m.webp" media="(max-width: 700px)" />
+  <link rel="preload" as="image" href="images/decor/tunnel.webp" media="(min-width: 701px)" />
 </head>
 <body class="locked">
   <canvas id="confetti" aria-hidden="true"></canvas>
@@ -30,6 +33,7 @@
   <!-- ===================== INTRO : LE TUNNEL ===================== -->
   <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
     <div class="intro__tunnel" aria-hidden="true">
+      <div class="intro__photo"></div>
       <div class="intro__end"></div>
       <div class="intro__floor"></div>
       <div class="intro__arches"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -81,6 +85,7 @@
   <main>
     <!-- ===================== HERO ===================== -->
     <section id="accueil" class="hero" data-menu="Coup d'envoi">
+      <div class="hero__photo hero__layer" aria-hidden="true"></div>
       <div class="hero__sky hero__layer" aria-hidden="true"></div>
       <div class="hero__stands hero__layer" aria-hidden="true"><div class="hero__flashes" id="flashes"></div></div>
       <div class="hero__floods hero__layer" aria-hidden="true">
@@ -549,6 +554,7 @@
 
   <!-- ===================== FINAL ===================== -->
   <footer class="finale" id="finale" data-menu="Coup de sifflet final">
+    <div class="finale__photo" aria-hidden="true"></div>
     <div class="finale__sky" aria-hidden="true"></div>
     <canvas id="fireworks" aria-hidden="true"></canvas>
     <div class="finale__flash" aria-hidden="true"></div>
