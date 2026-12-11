@@ -63,6 +63,12 @@ export default async function middleware(request) {
       },
     });
   }
+  // ?attente : les parents (qui ont le laissez-passer) peuvent revoir la page d'attente
+  if (url.searchParams.has("attente") && (url.pathname === "/" || url.pathname === "/index.html")) {
+    return new Response(PAGE_ATTENTE, {
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" },
+    });
+  }
   const cookie = (request.headers.get("cookie") || "").split(/;\s*/).find(c => c.startsWith(COOKIE + "="));
   if (cookie && (await sha256(cookie.slice(COOKIE.length + 1))) === APERCU_SHA256) return continuer({ "cache-control": "no-store" });
 
