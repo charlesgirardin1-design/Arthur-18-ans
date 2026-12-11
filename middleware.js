@@ -47,8 +47,6 @@ export default async function middleware(request) {
   if (ouvert) return continuer();
   // le logo reste visible (page d'attente, aperçu du lien)
   if (url.pathname.startsWith("/images/logo/")) return continuer();
-  // les photos de l'écran géant défilent sur la page d'attente
-  if (url.pathname.startsWith("/images/galerie/")) return continuer();
 
   // accès aperçu pour les parents
   const essai = url.searchParams.get("apercu");
@@ -102,10 +100,9 @@ const PAGE_ATTENTE = `<!doctype html>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body { font-family: Inter, system-ui, sans-serif; color: #fff; background: #000; overflow: hidden; -webkit-font-smoothing: antialiased; }
-  .scene { position: fixed; inset: 0; display: flex; flex-direction: column; text-align: center; padding: 1.5rem 1rem;
-    overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  .scene { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 1.5rem;
     background: radial-gradient(ellipse at 50% 50%, #1a2a6e 0%, #050a22 45%, #000 100%); }
-  .tunnel { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  .tunnel { position: absolute; inset: 0; overflow: hidden; }
   .tunnel::after { content: ""; position: absolute; left: 50%; top: 50%; width: 40vmin; height: 26vmin; translate: -50% -50%;
     background: radial-gradient(ellipse, rgba(255,255,255,.9), rgba(160,200,255,.35) 40%, transparent 70%); filter: blur(10px); animation: glow 3s ease-in-out infinite alternate; }
   .tunnel i { position: absolute; left: 50%; top: 50%; width: 60vmin; height: 40vmin; translate: -50% -50%; opacity: 0;
@@ -118,7 +115,7 @@ const PAGE_ATTENTE = `<!doctype html>
     box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 0 9px rgba(227,6,19,.8), 0 0 60px rgba(120,160,255,.55), 0 20px 50px rgba(0,0,0,.6);
     opacity: 0; transform: scale(.6) rotate(-8deg); animation: logoIn 1s cubic-bezier(.3,1.5,.5,1) .1s forwards; }
   @keyframes logoIn { to { opacity: 1; transform: none; } }
-  .content { position: relative; z-index: 2; display: grid; gap: .8rem; justify-items: center; margin: auto; width: 100%; max-width: 760px; }
+  .content { position: relative; z-index: 2; display: grid; gap: .8rem; justify-items: center; }
   .line { font-family: var(--display); letter-spacing: .32em; color: var(--muted); font-size: clamp(1rem, 3vw, 1.3rem); opacity: 0; transform: translateY(16px); animation: up .9s cubic-bezier(.16,1,.3,1) var(--d, 0s) forwards; }
   .big { font-size: clamp(3rem, 12vw, 7.5rem); letter-spacing: .03em; color: #fff; line-height: .95; text-shadow: 0 0 40px rgba(120,160,255,.5); }
   @keyframes up { to { opacity: 1; transform: none; } }
@@ -128,7 +125,7 @@ const PAGE_ATTENTE = `<!doctype html>
   .btn.shake { animation: shake .45s; }
   @keyframes shake { 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(4px); } }
   .wait { margin-top: 1.2rem; display: grid; gap: .9rem; justify-items: center; max-height: 0; opacity: 0; overflow: hidden; transition: max-height .8s cubic-bezier(.16,1,.3,1), opacity .6s; }
-  .wait.show { max-height: 2400px; opacity: 1; }
+  .wait.show { max-height: 420px; opacity: 1; }
   .wait h2 { font-family: var(--display); font-weight: 400; font-size: clamp(1.8rem, 6vw, 2.8rem); letter-spacing: .04em; line-height: 1; }
   .wait h2 b { font-weight: 400; color: var(--red); }
   .board { display: flex; gap: .5rem; justify-content: center; }
@@ -140,53 +137,7 @@ const PAGE_ATTENTE = `<!doctype html>
   .flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 5; }
   .flash.go { animation: flash 1.2s ease-out forwards; }
   @keyframes flash { 15% { opacity: 1; } 100% { opacity: 1; } }
-
-  /* ---------- ÉCRAN GÉANT DU STADE ---------- */
-  .jumbo { width: 100%; margin-top: 1.4rem; display: grid; gap: .7rem; justify-items: center; }
-  .jumbo__mast { display: flex; align-items: center; gap: .6rem; font-family: var(--display); letter-spacing: .28em; color: var(--muted); font-size: 1rem; }
-  .jumbo__live { display: inline-flex; align-items: center; gap: .35rem; background: var(--red); color: #fff; padding: .15rem .55rem .1rem; border-radius: 4px; letter-spacing: .14em; font-size: .85rem; }
-  .jumbo__live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: blink 1.2s steps(2) infinite; }
-  @keyframes blink { 50% { opacity: .15; } }
-  .jumbo__frame { position: relative; width: 100%; padding: 12px; border-radius: 14px;
-    background: linear-gradient(180deg, #2a2f3d, #0d1018 40%, #1a1e29); box-shadow: 0 0 0 1px #3a4152, 0 30px 70px rgba(0,0,0,.7), 0 0 90px rgba(80,120,255,.25); }
-  .jumbo__frame::before, .jumbo__frame::after { content: ""; position: absolute; bottom: -38px; width: 14px; height: 38px; background: linear-gradient(90deg, #11141c, #2b3040, #11141c); }
-  .jumbo__frame::before { left: 18%; } .jumbo__frame::after { right: 18%; }
-  .jumbo__screen { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 6px; background: #000; cursor: zoom-in; touch-action: pan-y;
-    box-shadow: inset 0 0 0 2px #000, inset 0 0 40px rgba(0,0,0,.9); }
-  .jumbo__slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease; }
-  .jumbo__slide.on { opacity: 1; }
-  .jumbo__slide .bg { position: absolute; inset: -10%; background-size: cover; background-position: center; filter: blur(22px) brightness(.45) saturate(1.3); }
-  .jumbo__slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scale(1); }
-  .jumbo__slide.on img { animation: kb 7s ease-out forwards; }
-  @keyframes kb { from { transform: scale(1.0); } to { transform: scale(1.08); } }
-  .jumbo__pix { position: absolute; inset: 0; pointer-events: none; z-index: 2;
-    background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(0,0,0,.35) 100%) 0 0 / 3px 3px,
-                linear-gradient(rgba(255,255,255,.04), transparent 30%, transparent 70%, rgba(0,0,0,.25)); mix-blend-mode: multiply; }
-  .jumbo__glare { position: absolute; inset: 0; pointer-events: none; z-index: 3; background: linear-gradient(115deg, rgba(255,255,255,.10), transparent 35%); }
-  .jumbo__cap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; align-items: flex-end; gap: .6rem; padding: 2.2rem .9rem .7rem; text-align: left;
-    background: linear-gradient(transparent, rgba(5,10,34,.92)); }
-  .jumbo__age { flex: none; font-family: var(--display); background: var(--red); color: #fff; padding: .2rem .5rem .1rem; border-radius: 4px; font-size: 1.05rem; letter-spacing: .06em; }
-  .jumbo__txt { font-weight: 600; font-size: .95rem; line-height: 1.25; text-shadow: 0 1px 4px #000; }
-  .jumbo__zoom { position: absolute; top: .6rem; right: .6rem; z-index: 4; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
-    background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.3); color: #fff; font-size: 1.05rem; pointer-events: none; }
-  .jumbo__bar { position: absolute; left: 0; top: 0; z-index: 4; height: 3px; width: 0; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
-  .jumbo__bar.run { animation: bar var(--t, 4.5s) linear forwards; }
-  @keyframes bar { to { width: 100%; } }
-  .jumbo__ctrl { display: flex; align-items: center; gap: .8rem; margin-top: 2.6rem; }
-  .jbtn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; font-size: 1.1rem; cursor: pointer; display: grid; place-items: center; }
-  .jbtn:active { transform: scale(.92); }
-  .jumbo__count { font-family: var(--display); letter-spacing: .14em; color: var(--gold); min-width: 6.5ch; font-size: 1.2rem; }
-  /* plein écran */
-  .lb { position: fixed; inset: 0; z-index: 10; display: none; background: rgba(0,0,0,.94); touch-action: none; }
-  .lb.open { display: block; animation: lbIn .25s ease; }
-  @keyframes lbIn { from { opacity: 0; } }
-  .lb img { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center; transition: transform .2s; user-select: none; -webkit-user-drag: none; }
-  .lb__cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(0,0,0,.85)); font-weight: 600; }
-  .lb__cap b { font-family: var(--display); font-weight: 400; color: var(--gold); letter-spacing: .1em; margin-right: .5rem; }
-  .lb .jbtn { position: absolute; z-index: 2; background: rgba(0,0,0,.5); }
-  .lb__x { top: calc(.8rem + env(safe-area-inset-top)); right: .8rem; }
-  .lb__p { left: .6rem; top: 50%; translate: 0 -50%; } .lb__n { right: .6rem; top: 50%; translate: 0 -50%; }
-  @media (max-width: 420px) { .board div { min-width: 62px; } .jumbo__frame { padding: 7px; } .jumbo__txt { font-size: .85rem; } }
+  @media (max-width: 420px) { .board div { min-width: 62px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
 </style>
 </head>
@@ -211,33 +162,9 @@ const PAGE_ATTENTE = `<!doctype html>
         </div>
         <p class="ms" id="ms"></p>
         <p class="note">Patience, champion. Le terrain s'ouvrira tout seul à la seconde près : laisse cette page ouverte.</p>
-        <div class="jumbo" id="jumbo" hidden>
-          <div class="jumbo__mast"><span class="jumbo__live">LIVE</span> Écran géant · 18 saisons</div>
-          <div class="jumbo__frame">
-            <div class="jumbo__screen" id="jScreen" role="button" tabindex="0" aria-label="Agrandir la photo">
-              <div class="jumbo__bar" id="jBar"></div>
-              <div class="jumbo__pix"></div><div class="jumbo__glare"></div>
-              <span class="jumbo__zoom" aria-hidden="true">⤢</span>
-              <div class="jumbo__cap"><span class="jumbo__age" id="jAge"></span><span class="jumbo__txt" id="jTxt"></span></div>
-            </div>
-          </div>
-          <div class="jumbo__ctrl">
-            <button class="jbtn" id="jPrev" type="button" aria-label="Photo précédente">◀</button>
-            <button class="jbtn" id="jPlay" type="button" aria-label="Pause">❚❚</button>
-            <span class="jumbo__count" id="jCount"></span>
-            <button class="jbtn" id="jNext" type="button" aria-label="Photo suivante">▶</button>
-          </div>
-        </div>
       </section>
     </div>
   </main>
-  <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo en grand">
-    <img id="lbImg" alt="" />
-    <button class="jbtn lb__x" id="lbX" type="button" aria-label="Fermer">✕</button>
-    <button class="jbtn lb__p" id="lbP" type="button" aria-label="Photo précédente">◀</button>
-    <button class="jbtn lb__n" id="lbN" type="button" aria-label="Photo suivante">▶</button>
-    <p class="lb__cap" id="lbCap"></p>
-  </div>
   <div class="flash" id="flash"></div>
 <script>
 (function () {
@@ -292,102 +219,10 @@ const PAGE_ATTENTE = `<!doctype html>
     else requestAnimationFrame(tic);
   }
 
-
-  // ---------- ÉCRAN GÉANT : les photos défilent en attendant le coup d'envoi ----------
-  var photos = [], idx = 0, slides = [], timer = 0, lecture = true, DUREE = 4500, lbOuvert = false;
-  var $ = function (id) { return document.getElementById(id); };
-  var ecran = $("jScreen");
-  function ageTxt(p) { return p.age == null ? "" : p.age + " an" + (p.age > 1 ? "s" : ""); }
-  function slide(p) {
-    var d = document.createElement("div"); d.className = "jumbo__slide";
-    d.innerHTML = '<div class="bg"></div><img alt="" decoding="async" />';
-    d.firstChild.style.backgroundImage = "url('" + p.mini + "')";
-    d.lastChild.src = p.mini; d.lastChild.alt = p.legende || "Photo d'Arthur";
-    return d;
-  }
-  function montrer(i, sens) {
-    if (!photos.length) return;
-    idx = (i + photos.length) % photos.length;
-    var p = photos[idx], s = slide(p);
-    ecran.insertBefore(s, $("jBar"));
-    requestAnimationFrame(function () { requestAnimationFrame(function () { s.classList.add("on"); }); });
-    slides.push(s);
-    while (slides.length > 2) { var vieux = slides.shift(); (function (v) { setTimeout(function () { v.remove(); }, 1100); })(vieux); vieux.classList.remove("on"); }
-    if (slides.length === 2) slides[0].classList.remove("on");
-    $("jAge").textContent = ageTxt(p) || "18";
-    $("jAge").style.display = p.age == null ? "none" : "";
-    $("jTxt").textContent = p.legende || "";
-    $("jCount").textContent = (idx + 1) + " / " + photos.length;
-    // précharge la suivante
-    var n = photos[(idx + 1) % photos.length]; (new Image()).src = n.mini;
-    if (lbOuvert) lbMaj();
-    relancer();
-  }
-  function relancer() {
-    clearTimeout(timer);
-    var bar = $("jBar"); bar.classList.remove("run"); void bar.offsetWidth;
-    if (!lecture || lbOuvert) return;
-    bar.style.setProperty("--t", DUREE + "ms"); bar.classList.add("run");
-    timer = setTimeout(function () { montrer(idx + 1); }, DUREE);
-  }
-  function basculer() { lecture = !lecture; $("jPlay").textContent = lecture ? "❚❚" : "▶"; $("jPlay").setAttribute("aria-label", lecture ? "Pause" : "Lecture"); relancer(); }
-  $("jPrev").addEventListener("click", function () { montrer(idx - 1); });
-  $("jNext").addEventListener("click", function () { montrer(idx + 1); });
-  $("jPlay").addEventListener("click", basculer);
-
-  // glisser sur l'écran = photo suivante / précédente ; toucher = agrandir
-  function glisse(el, gauche, droite, tap) {
-    var x0 = null, y0 = 0, t0 = 0;
-    el.addEventListener("pointerdown", function (e) { x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); });
-    el.addEventListener("pointerup", function (e) {
-      if (x0 == null) return; var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { (dx < 0 ? gauche : droite)(); }
-      else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && Date.now() - t0 < 500 && tap) tap(e);
-    });
-    el.addEventListener("pointercancel", function () { x0 = null; });
-  }
-  glisse(ecran, function () { montrer(idx + 1); }, function () { montrer(idx - 1); }, function () { lbOuvrir(); });
-  ecran.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); lbOuvrir(); } });
-
-  // plein écran (photo originale)
-  var lb = $("lb"), lbImg = $("lbImg");
-  function lbMaj() {
-    var p = photos[idx];
-    lbImg.src = p.mini; // affichage immédiat, puis l'original net
-    var hd = new Image(); hd.onload = function () { if (photos[idx] === p) lbImg.src = p.src; }; hd.src = p.src;
-    lbImg.alt = p.legende || "Photo d'Arthur"; lbImg.style.transform = "";
-    $("lbCap").innerHTML = ""; if (p.age != null) { var b = document.createElement("b"); b.textContent = ageTxt(p); $("lbCap").appendChild(b); }
-    $("lbCap").appendChild(document.createTextNode(p.legende || ""));
-  }
-  function lbOuvrir() { lbOuvert = true; lb.classList.add("open"); lbMaj(); relancer(); $("lbX").focus(); }
-  function lbFermer() { lbOuvert = false; lb.classList.remove("open"); relancer(); ecran.focus({ preventScroll: true }); }
-  $("lbX").addEventListener("click", lbFermer);
-  $("lbP").addEventListener("click", function () { montrer(idx - 1); });
-  $("lbN").addEventListener("click", function () { montrer(idx + 1); });
-  glisse(lbImg, function () { montrer(idx + 1); }, function () { montrer(idx - 1); }, function () {
-    lbImg.style.transform = lbImg.style.transform ? "" : "scale(2)"; // toucher = zoom ×2
-  });
-  lb.addEventListener("click", function (e) { if (e.target === lb) lbFermer(); });
-  document.addEventListener("keydown", function (e) {
-    if (!lbOuvert) return;
-    if (e.key === "Escape") lbFermer(); else if (e.key === "ArrowLeft") montrer(idx - 1); else if (e.key === "ArrowRight") montrer(idx + 1);
-  });
-  document.addEventListener("visibilitychange", function () { if (document.hidden) clearTimeout(timer); else relancer(); });
-
-  function chargerEcran() {
-    if (photos.length) return;
-    fetch("/images/galerie/ecran.json").then(function (r) { return r.json(); }).then(function (l) {
-      photos = l; if (!photos.length) return;
-      $("jumbo").hidden = false;
-      montrer(0);
-    }).catch(function () {});
-  }
-
   document.getElementById("enter").addEventListener("click", function () {
     var b = this;
     b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
     document.getElementById("wait").classList.add("show");
-    chargerEcran();
   });
 
   synchroniser().then(tic);
