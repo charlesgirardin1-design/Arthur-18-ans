@@ -6,8 +6,8 @@
 
 window.ARTHUR = {
   prenom: "Arthur",
-  // Date et heure de naissance (heure de Paris). Change l'heure si tu la connais !
-  naissance: "2008-12-20T00:00:00+01:00",
+  // Date et heure de naissance (heure de Paris) : 20/12/2008 à 19h34.
+  naissance: "2008-12-20T19:34:00+01:00",
 
   // Photo principale (carte joueur). Ex : "images/arthur.jpg" — laisse vide en attendant.
   photoProfil: "images/arthur-carte.jpg", // photo recadrée sur le visage

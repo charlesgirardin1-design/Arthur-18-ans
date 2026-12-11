@@ -41,7 +41,8 @@ Le fichier **`middleware.js`** verrouille le site côté serveur (Vercel) jusqu'
 - avant l'heure, seule une page d'attente s'affiche (« Le match n'a pas encore commencé » + compte à rebours synchronisé sur l'horloge du serveur) ; photos, textes et scripts sont inaccessibles ;
 - à l'heure exacte, la page d'attente bascule toute seule sur le site ;
 - les parents gardent l'accès via le lien d'aperçu secret (`?apercu=…`) ; seule son empreinte SHA-256 figure dans le code ;
-- réglages en haut de `middleware.js` : `VERROU_ACTIF` (true/false) et `OUVERTURE` (date et heure, heure de Paris).
+- le verrou s'active **tout seul le 19/12/2026 à 0h00** (`VERROU_DEBUT`) et le site s'ouvre **le 20/12/2026 à 19h34** (`OUVERTURE`, heure de naissance d'Arthur, heure de Paris) ;
+- réglages en haut de `middleware.js` : `VERROU_DEBUT`, `OUVERTURE`, et `VERROU_ACTIF` (true = verrouiller tout de suite).
 
 ## ⚡ Performances
 - `js/perf.js` + `css/perf.css` : les animations des sections hors écran sont mises en pause, et un **mode léger** s'active

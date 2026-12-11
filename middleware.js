@@ -12,13 +12,15 @@
    ===================================================================== */
 
 // ⬇️ RÉGLAGES
-const VERROU_ACTIF = false; // true = site verrouillé jusqu’à OUVERTURE
-const OUVERTURE = "2026-12-20T00:00:00+01:00"; // heure de Paris — à remplacer par l'heure exacte de naissance
+const VERROU_ACTIF = false; // true = verrouiller dès maintenant (sans attendre VERROU_DEBUT)
+const VERROU_DEBUT = "2026-12-19T00:00:00+01:00"; // le verrou s'active tout seul à cette date
+const OUVERTURE = "2026-12-20T19:34:00+01:00"; // heure de Paris — 19h34, heure de naissance d’Arthur
 // ⬆️ RÉGLAGES
 
 const APERCU_SHA256 = "abb2df2d6038f0b0998f17ffd6b480265cb0e78b55819e77a8d4e01d61b8776a";
 
 const T_OUVERTURE = Date.parse(OUVERTURE);
+const T_DEBUT = Date.parse(VERROU_DEBUT);
 const COOKIE = "apercu";
 
 export const config = { matcher: "/:path*" };
@@ -33,7 +35,8 @@ async function sha256(texte) {
 export default async function middleware(request) {
   const url = new URL(request.url);
   const maintenant = Date.now();
-  const ouvert = !VERROU_ACTIF || maintenant >= T_OUVERTURE;
+  const verrouille = VERROU_ACTIF || maintenant >= T_DEBUT;
+  const ouvert = !verrouille || maintenant >= T_OUVERTURE;
 
   // horloge du serveur, pour synchroniser le compte à rebours
   if (url.pathname === "/__heure") {
