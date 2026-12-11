@@ -162,6 +162,7 @@ const PAGE_ATTENTE = `<!doctype html>
       <div class="line" style="--d:2.6s; letter-spacing: normal">
         <button class="btn" id="enter" type="button">Entrer sur le terrain</button>
       </div>
+      <p class="line" style="--d:3.2s; letter-spacing: .12em; font-size: .95rem; color: #d7ff3a">🎾 Un match de tennis t'attend en attendant</p>
       <section class="wait" id="wait" aria-live="polite">
         <h2>Le match n'a <b>pas encore commencé</b></h2>
         <div class="board">
@@ -255,6 +256,8 @@ const PAGE_ATTENTE = `<!doctype html>
     document.getElementById("wait").classList.add("show");
     var tn = document.getElementById("tnBox");
     if (tn.hidden) { tn.hidden = false; if (window.TENNIS) window.TENNIS.demarrer(); }
+    // fait défiler jusqu'au mini-jeu pour qu'on le voie tout de suite
+    setTimeout(function () { tn.scrollIntoView({ behavior: "smooth", block: "start" }); }, 900);
   });
 
   synchroniser().then(tic);
