@@ -47,6 +47,8 @@ export default async function middleware(request) {
   if (ouvert) return continuer();
   // le logo reste visible (page d'attente, aperçu du lien)
   if (url.pathname.startsWith("/images/logo/")) return continuer();
+  // le mini-jeu de tennis de la page d'attente
+  if (url.pathname.startsWith("/attente/")) return continuer();
 
   // accès aperçu pour les parents
   const essai = url.searchParams.get("apercu");
@@ -91,6 +93,7 @@ const PAGE_ATTENTE = `<!doctype html>
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" type="image/png" href="/images/logo/favicon.png" />
+<link rel="stylesheet" href="/attente/tennis.css" />
 <link rel="apple-touch-icon" href="/images/logo/apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -100,9 +103,10 @@ const PAGE_ATTENTE = `<!doctype html>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body { font-family: Inter, system-ui, sans-serif; color: #fff; background: #000; overflow: hidden; -webkit-font-smoothing: antialiased; }
-  .scene { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 1.5rem;
+  .scene { position: fixed; inset: 0; display: flex; flex-direction: column; text-align: center; padding: 1.5rem 1rem;
+    overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
     background: radial-gradient(ellipse at 50% 50%, #1a2a6e 0%, #050a22 45%, #000 100%); }
-  .tunnel { position: absolute; inset: 0; overflow: hidden; }
+  .tunnel { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
   .tunnel::after { content: ""; position: absolute; left: 50%; top: 50%; width: 40vmin; height: 26vmin; translate: -50% -50%;
     background: radial-gradient(ellipse, rgba(255,255,255,.9), rgba(160,200,255,.35) 40%, transparent 70%); filter: blur(10px); animation: glow 3s ease-in-out infinite alternate; }
   .tunnel i { position: absolute; left: 50%; top: 50%; width: 60vmin; height: 40vmin; translate: -50% -50%; opacity: 0;
@@ -115,7 +119,7 @@ const PAGE_ATTENTE = `<!doctype html>
     box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 0 9px rgba(227,6,19,.8), 0 0 60px rgba(120,160,255,.55), 0 20px 50px rgba(0,0,0,.6);
     opacity: 0; transform: scale(.6) rotate(-8deg); animation: logoIn 1s cubic-bezier(.3,1.5,.5,1) .1s forwards; }
   @keyframes logoIn { to { opacity: 1; transform: none; } }
-  .content { position: relative; z-index: 2; display: grid; gap: .8rem; justify-items: center; }
+  .content { position: relative; z-index: 2; display: grid; gap: .8rem; justify-items: center; margin: auto; width: 100%; max-width: 760px; }
   .line { font-family: var(--display); letter-spacing: .32em; color: var(--muted); font-size: clamp(1rem, 3vw, 1.3rem); opacity: 0; transform: translateY(16px); animation: up .9s cubic-bezier(.16,1,.3,1) var(--d, 0s) forwards; }
   .big { font-size: clamp(3rem, 12vw, 7.5rem); letter-spacing: .03em; color: #fff; line-height: .95; text-shadow: 0 0 40px rgba(120,160,255,.5); }
   @keyframes up { to { opacity: 1; transform: none; } }
@@ -125,7 +129,7 @@ const PAGE_ATTENTE = `<!doctype html>
   .btn.shake { animation: shake .45s; }
   @keyframes shake { 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(4px); } }
   .wait { margin-top: 1.2rem; display: grid; gap: .9rem; justify-items: center; max-height: 0; opacity: 0; overflow: hidden; transition: max-height .8s cubic-bezier(.16,1,.3,1), opacity .6s; }
-  .wait.show { max-height: 420px; opacity: 1; }
+  .wait.show { max-height: 2600px; opacity: 1; }
   .wait h2 { font-family: var(--display); font-weight: 400; font-size: clamp(1.8rem, 6vw, 2.8rem); letter-spacing: .04em; line-height: 1; }
   .wait h2 b { font-weight: 400; color: var(--red); }
   .board { display: flex; gap: .5rem; justify-content: center; }
@@ -162,6 +166,26 @@ const PAGE_ATTENTE = `<!doctype html>
         </div>
         <p class="ms" id="ms"></p>
         <p class="note">Patience, champion. Le terrain s'ouvrira tout seul à la seconde près : laisse cette page ouverte.</p>
+        <div class="tn" id="tnBox" hidden>
+          <p class="tn__kick">En attendant le coup d'envoi</p>
+          <h2 class="tn__title">Balle de <b>match</b></h2>
+          <div class="tn__stage">
+            <canvas id="tn" width="1024" height="1416" aria-label="Mini-jeu de tennis sur terre battue contre le Bulldog"></canvas>
+            <div class="tn__bug" aria-live="polite">
+              <div class="tn__row a" id="tnRA"><i></i>ARTHUR<b id="tnGA">0</b><span id="tnPA">0</span></div>
+              <div class="tn__row b" id="tnRB"><i></i>BULLDOG<b id="tnGB">0</b><span id="tnPB">0</span></div>
+            </div>
+            <div class="tn__chip"><span id="tnEch">Échange 0</span><small id="tnRec">Record 0</small></div>
+            <button class="tn__mute" id="tnMute" type="button" aria-label="Couper le son">🔊</button>
+            <div class="tn__menu" id="tnMenu">
+              <div class="tn__vs">ARTHUR <em>VS</em> BULLDOG</div>
+              <h3>Central de <b>terre battue</b></h3>
+              <p>Bats le Bulldog avant le coup d'envoi. Glisse le doigt pour te déplacer : frappe avec le bord de la raquette pour croiser… sans sortir la balle !</p>
+              <button class="tn__play" id="tnPlay" type="button">🎾 Jouer</button>
+            </div>
+          </div>
+          <p class="tn__help">Sur ordinateur : souris ou flèches ← →. Ton record d'échanges est gardé sur cet appareil.</p>
+        </div>
       </section>
     </div>
   </main>
@@ -223,6 +247,8 @@ const PAGE_ATTENTE = `<!doctype html>
     var b = this;
     b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
     document.getElementById("wait").classList.add("show");
+    var tn = document.getElementById("tnBox");
+    if (tn.hidden) { tn.hidden = false; if (window.TENNIS) window.TENNIS.demarrer(); }
   });
 
   synchroniser().then(tic);
@@ -230,5 +256,6 @@ const PAGE_ATTENTE = `<!doctype html>
   document.addEventListener("visibilitychange", function () { if (!document.hidden) synchroniser(); });
 })();
 </script>
+<script src="/attente/tennis.js" defer></script>
 </body>
 </html>`;
