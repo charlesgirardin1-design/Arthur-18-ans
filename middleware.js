@@ -54,17 +54,19 @@ export default async function middleware(request) {
   const essai = url.searchParams.get("apercu");
   if (essai && (await sha256(essai)) === APERCU_SHA256) {
     url.searchParams.delete("apercu");
+    if (url.pathname === "/" || url.pathname === "/index.html") url.searchParams.set("site", "");
     return new Response(null, {
       status: 302,
       headers: {
-        location: url.pathname + (url.search || ""),
+        location: url.pathname + url.search.replace(/=(?=&|$)/g, ""),
         "set-cookie": `${COOKIE}=${essai}; Path=/; Max-Age=${60 * 60 * 24 * 120}; HttpOnly; Secure; SameSite=Lax`,
         "cache-control": "no-store",
       },
     });
   }
-  // ?attente : les parents (qui ont le laissez-passer) peuvent revoir la page d'attente
-  if (url.searchParams.has("attente") && (url.pathname === "/" || url.pathname === "/index.html")) {
+  // l'accueil affiche TOUJOURS la page d'attente (avec le jeu) avant l'heure, même pour les parents ;
+  // les parents voient le site complet seulement via /?site (avec le laissez-passer)
+  if (!url.searchParams.has("site") && (url.pathname === "/" || url.pathname === "/index.html")) {
     return new Response(PAGE_ATTENTE, {
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" },
     });
@@ -162,7 +164,7 @@ const PAGE_ATTENTE = `<!doctype html>
       <div class="line" style="--d:2.6s; letter-spacing: normal">
         <button class="btn" id="enter" type="button">Entrer sur le terrain</button>
       </div>
-      <p class="line" style="--d:3.2s; letter-spacing: .12em; font-size: .95rem; color: #d7ff3a">🎾 Un match de tennis t'attend en attendant</p>
+      <p class="line" style="--d:3.2s; letter-spacing: .12em; font-size: .95rem; color: #d7ff3a">🎾 Et en attendant : un match de tennis, juste en dessous</p>
       <section class="wait" id="wait" aria-live="polite">
         <h2>Le match n'a <b>pas encore commencé</b></h2>
         <div class="board">
@@ -173,27 +175,28 @@ const PAGE_ATTENTE = `<!doctype html>
         </div>
         <p class="ms" id="ms"></p>
         <p class="note">Patience, champion. Le terrain s'ouvrira tout seul à la seconde près : laisse cette page ouverte.</p>
-        <div class="tn" id="tnBox" hidden>
-          <p class="tn__kick">En attendant le coup d'envoi</p>
-          <h2 class="tn__title">Balle de <b>match</b></h2>
-          <div class="tn__stage">
-            <canvas id="tn" width="1024" height="1416" aria-label="Mini-jeu de tennis sur terre battue contre le Bulldog"></canvas>
-            <div class="tn__bug" aria-live="polite">
-              <div class="tn__row a" id="tnRA"><i></i>ARTHUR<b id="tnGA">0</b><span id="tnPA">0</span></div>
-              <div class="tn__row b" id="tnRB"><i></i>BULLDOG<b id="tnGB">0</b><span id="tnPB">0</span></div>
-            </div>
-            <div class="tn__chip"><span id="tnEch">Échange 0</span><small id="tnRec">Record 0</small></div>
-            <button class="tn__mute" id="tnMute" type="button" aria-label="Couper le son">🔊</button>
-            <div class="tn__menu" id="tnMenu">
-              <div class="tn__vs">ARTHUR <em>VS</em> BULLDOG</div>
-              <h3>Central de <b>terre battue</b></h3>
-              <p>Bats le Bulldog avant le coup d'envoi. Glisse le doigt pour te déplacer : frappe avec le bord de la raquette pour croiser… sans sortir la balle !</p>
-              <button class="tn__play" id="tnPlay" type="button">🎾 Jouer</button>
-            </div>
-          </div>
-          <p class="tn__help">Sur ordinateur : souris ou flèches ← →. Ton record d'échanges est gardé sur cet appareil.</p>
-        </div>
+
       </section>
+        <div class="tn" id="tnBox">
+        <p class="tn__kick">En attendant le coup d'envoi</p>
+        <h2 class="tn__title">Balle de <b>match</b></h2>
+        <div class="tn__stage">
+          <canvas id="tn" width="1024" height="1416" aria-label="Mini-jeu de tennis sur terre battue contre le Bulldog"></canvas>
+          <div class="tn__bug" aria-live="polite">
+            <div class="tn__row a" id="tnRA"><i></i>ARTHUR<b id="tnGA">0</b><span id="tnPA">0</span></div>
+            <div class="tn__row b" id="tnRB"><i></i>BULLDOG<b id="tnGB">0</b><span id="tnPB">0</span></div>
+          </div>
+          <div class="tn__chip"><span id="tnEch">Échange 0</span><small id="tnRec">Record 0</small></div>
+          <button class="tn__mute" id="tnMute" type="button" aria-label="Couper le son">🔊</button>
+          <div class="tn__menu" id="tnMenu">
+            <div class="tn__vs">ARTHUR <em>VS</em> BULLDOG</div>
+            <h3>Central de <b>terre battue</b></h3>
+            <p>Bats le Bulldog avant le coup d'envoi. Glisse le doigt pour te déplacer : frappe avec le bord de la raquette pour croiser… sans sortir la balle !</p>
+            <button class="tn__play" id="tnPlay" type="button">🎾 Jouer</button>
+          </div>
+        </div>
+        <p class="tn__help">Sur ordinateur : souris ou flèches ← →. Ton record d'échanges est gardé sur cet appareil.</p>
+      </div>
     </div>
   </main>
   <div class="flash" id="flash"></div>
@@ -254,10 +257,6 @@ const PAGE_ATTENTE = `<!doctype html>
     var b = this;
     b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
     document.getElementById("wait").classList.add("show");
-    var tn = document.getElementById("tnBox");
-    if (tn.hidden) { tn.hidden = false; if (window.TENNIS) window.TENNIS.demarrer(); }
-    // fait défiler jusqu'au mini-jeu pour qu'on le voie tout de suite
-    setTimeout(function () { tn.scrollIntoView({ behavior: "smooth", block: "start" }); }, 900);
   });
 
   synchroniser().then(tic);
