@@ -195,6 +195,8 @@ window.ARTHUR = {
     { age: 11, src: "images/galerie/arthur-11-bateau-venise.jpg", legende: "En bateau à Venise", pos: "45% 40%" },
     { age: 13, src: "images/galerie/arthur-13-diner-en-corse.jpg", legende: "Dîner sous la pergola", pos: "50% 35%" },
     { age: 18, src: "", legende: "La majorité : photo du 20 décembre !" },
+    { age: 10, src: "images/galerie/arthur-10-coiffures-folles.jpg", legende: "Concours de coiffures folles", pos: "50% 40%" },
+    { age: 10, src: "images/galerie/arthur-10-la-bande.jpg", legende: "La bande au complet", pos: "50% 35%" },
   ],
 
   // ---------- MESSAGES POUR ARTHUR (famille, amis…) ----------
