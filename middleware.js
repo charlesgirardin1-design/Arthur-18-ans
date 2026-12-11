@@ -64,15 +64,16 @@ export default async function middleware(request) {
       },
     });
   }
+  const cookie = (request.headers.get("cookie") || "").split(/;\s*/).find(c => c.startsWith(COOKIE + "="));
+  const parent = !!cookie && (await sha256(cookie.slice(COOKIE.length + 1))) === APERCU_SHA256;
   // l'accueil affiche TOUJOURS la page d'attente (avec le jeu) avant l'heure, même pour les parents ;
-  // les parents voient le site complet seulement via /?site (avec le laissez-passer)
+  // les parents voient le site complet via /?site (bouton « Mode parent » affiché pour eux seuls)
   if (!url.searchParams.has("site") && (url.pathname === "/" || url.pathname === "/index.html")) {
-    return new Response(PAGE_ATTENTE, {
+    return new Response(parent ? PAGE_ATTENTE.replace("<body>", "<body>" + BANDEAU_PARENT) : PAGE_ATTENTE, {
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" },
     });
   }
-  const cookie = (request.headers.get("cookie") || "").split(/;\s*/).find(c => c.startsWith(COOKIE + "="));
-  if (cookie && (await sha256(cookie.slice(COOKIE.length + 1))) === APERCU_SHA256) return continuer({ "cache-control": "no-store" });
+  if (parent) return continuer({ "cache-control": "no-store" });
 
   // tout le monde d'autre : page d'attente uniquement
   if (url.pathname === "/" || url.pathname === "/index.html") {
@@ -85,6 +86,8 @@ export default async function middleware(request) {
     headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
   });
 }
+
+const BANDEAU_PARENT = `<a href="/?site" style="position:fixed;z-index:20;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:inline-flex;gap:.45rem;align-items:center;padding:.7rem 1.1rem;border-radius:999px;background:#ffdf5a;color:#0b1640;font:800 .92rem Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap">👀 Mode parent : voir le site complet</a>`;
 
 const PAGE_ATTENTE = `<!doctype html>
 <html lang="fr">
