@@ -30,6 +30,25 @@
   bg.onload = function () { bgOk = true; dessiner(); };
   bg.src = "/attente/court.webp";
 
+  // ---------- personnages : rendus 3D générés via Figma (4 poses chacun) ----------
+  // w,h = taille du sprite, ax = position des pieds (0..1), m = hauteur réelle en mètres
+  var META = {"pl-pret":{"ax":0.498,"m":1.72},"pl-coup-droit":{"ax":0.234,"m":1.914},"pl-revers":{"ax":0.605,"m":1.832},"pl-service":{"ax":0.52,"m":2.618},
+    "dg-pret":{"ax":0.499,"m":2.5},"dg-coup-droit":{"ax":0.418,"m":2.58},"dg-revers":{"ax":0.467,"m":2.54},"dg-joie":{"ax":0.509,"m":2.784}};
+  var SPR = {};
+  Object.keys(META).forEach(function (n) {
+    var im = new Image(); im.onload = function () { im.ok = true; }; im.src = "/attente/" + n + ".webp"; SPR[n] = im;
+  });
+  function sprite(n, x, y, s, flip, rot, sq) {
+    var im = SPR[n]; if (!im || !im.ok) return false;
+    var m = META[n], h = m.m * s, w = h * im.naturalWidth / im.naturalHeight;
+    ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot);
+    ctx.scale(flip ? -1 : 1, sq || 1);
+    ctx.drawImage(im, -m.ax * w, -h, w, h);
+    ctx.restore();
+    return true;
+  }
+  var joie = { qui: "", t: 0 };
+
   // ---------- état ----------
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
@@ -140,7 +159,7 @@
         sc.ja = sc.jb = 0;
       } else setTimeout(function () { popup(jeu === "A" ? "JEU ARTHUR !" : "JEU BULLDOG", jeu === "A" ? "#ffdf5a" : "#9fb4ff", true); }, 700);
     }
-    pause = 1.9;
+    pause = 1.9; joie = { qui: gagnant, t: 0 };
     majHud();
   }
   var LBL = ["0", "15", "30", "40"];
@@ -276,7 +295,14 @@
   }
   function dessinerJoueur() {
     var j = joueur, p = P(j.x, PD, 0), k = p.s;
-    ombre(j.x, PD, 0.6, 0.45);
+    ombre(j.x, PD, 0.62, 0.45);
+    var poseJ = "pl-pret";
+    if (service && service.qui === "A") poseJ = "pl-service";
+    else if (joie.qui === "A" && joie.t < 1.4) poseJ = "pl-service";
+    else if (j.swing > 0.12) poseJ = j.cote > 0 ? "pl-coup-droit" : "pl-revers";
+    var bougeJ = clamp(j.vx / 9, -1, 1);
+    var hop = Math.abs(Math.sin(j.pas * 3)) * 0.04 * Math.min(1, Math.abs(j.vx) / 3) + (poseJ === "pl-pret" ? Math.sin(tps * 4.2) * 0.008 : 0);
+    if (sprite(poseJ, p.x, p.y - hop * k, k * 1.08, false, bougeJ * 0.09, 1 - hop * 0.6)) return;
     var bouge = Math.min(1, Math.abs(j.vx) / 4), ph = j.pas * 3;
     var x = p.x, y = p.y, M = function (m) { return m * k; };
     ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -318,6 +344,20 @@
     ctx.restore();
   }
   function dessinerDog() {
+    var g0 = dog, p0 = P(g0.x, DD, 0);
+    var poseD = "dg-pret", flipD = false;
+    if (joie.qui === "B" && joie.t < 1.6) poseD = "dg-joie";
+    else if (g0.swing > 0.12) { poseD = "dg-coup-droit"; flipD = g0.cote < 0; }
+    var hopD = Math.abs(Math.sin(g0.pas * 2.2)) * 0.06 + (poseD === "dg-pret" ? Math.abs(Math.sin(tps * 3.2)) * 0.03 : 0) + (poseD === "dg-joie" ? Math.abs(Math.sin(joie.t * 9)) * 0.25 : 0);
+    if (SPR[poseD] && SPR[poseD].ok) {
+      ombre(g0.x, DD, 0.85, 0.4);
+      sprite(poseD, p0.x, p0.y - hopD * p0.s, p0.s * 1.35, flipD, clamp((g0.cx - g0.x) * 0.04, -0.12, 0.12));
+      var lyS = p0.y - (META[poseD].m * 1.35 + 0.25) * p0.s - hopD * p0.s;
+      ctx.fillStyle = "rgba(5,10,34,.72)"; ctx.font = "800 15px Inter, sans-serif"; ctx.textAlign = "center";
+      ctx.beginPath(); ctx.roundRect(p0.x - 42, lyS - 16, 84, 22, 11); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.fillText("BULLDOG", p0.x, lyS);
+      return;
+    }
     var g = dog, p = P(g.x, DD, 0), K = p.s * 2.7, x = p.x;
     var bob = Math.abs(Math.sin(g.pas * 2.2)) * 0.05 + Math.sin(tps * 3) * 0.01;
     var y = p.y - bob * K, M = function (m) { return m * K; };
@@ -450,7 +490,7 @@
     for (i = 0; i < flashs.length; i++) flashs[i].t += dt;
     for (i = 0; i < traces.length; i++) traces[i].t += dt;
     for (i = 0; i < poussiere.length; i++) { var q = poussiere[i]; q.t += dt; q.x += q.vx * dt; q.d += q.vd * dt; q.vh -= 3 * dt; q.h = Math.max(0, q.h + q.vh * dt); }
-    shake = Math.max(0, shake - dt);
+    shake = Math.max(0, shake - dt); joie.t += dt;
     dessiner();
     requestAnimationFrame(frame);
   }
