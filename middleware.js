@@ -12,7 +12,7 @@
    ===================================================================== */
 
 // ⬇️ RÉGLAGES
-const VERROU_ACTIF = false; // true = verrouiller dès maintenant (sans attendre VERROU_DEBUT)
+const VERROU_ACTIF = true; // true = verrouiller dès maintenant (sans attendre VERROU_DEBUT)
 const VERROU_DEBUT = "2026-12-19T00:00:00+01:00"; // le verrou s'active tout seul à cette date
 const OUVERTURE = "2026-12-20T19:34:00+01:00"; // heure de Paris — 19h34, heure de naissance d’Arthur
 // ⬆️ RÉGLAGES
