@@ -1574,7 +1574,7 @@ body.entered .bulldog { opacity: 1; pointer-events: auto; }
 .locker.revealed .locker__hang { opacity: 1; transform: none; filter: brightness(1) drop-shadow(0 0 22px rgba(255,210,110,.45)); animation: jerseySway 4.5s ease-in-out 2.2s infinite; }
 @keyframes jerseySway { 0%, 100% { rotate: -1.6deg; } 50% { rotate: 1.6deg; } }
 .locker__title { position: relative; z-index: 2; font-family: var(--display); font-size: clamp(1.6rem, 6vw, 1.95rem); color: var(--gold); line-height: 1; text-shadow: 0 0 18px rgba(245,197,66,.4); }
-.locker__text { position: relative; z-index: 2; font-family: var(--hand); font-size: clamp(1.3rem, 5vw, 1.5rem); line-height: 1.2; color: #fff; }
+.locker__text { position: relative; z-index: 2; font-family: var(--hand); font-size: clamp(1.15rem, 4.4vw, 1.4rem); line-height: 1.2; white-space: pre-line; color: #fff; }
 .locker__title, .locker__text { opacity: 0; transform: translateY(12px); transition: opacity 1s ease, transform 1.2s var(--ease-out); }
 .locker.revealed .locker__title { opacity: 1; transform: none; transition-delay: 1.3s; }
 .locker.revealed .locker__text { opacity: 1; transform: none; transition-delay: 1.7s; }
