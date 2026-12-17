@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="css/decor.css" />
   <link rel="stylesheet" href="css/penalty.css" />
   <link rel="stylesheet" href="css/perf.css" />
+  <link rel="stylesheet" href="css/livre.css" />
   <link rel="preload" as="image" href="images/decor/tunnel-m.webp" media="(max-width: 700px)" />
   <link rel="preload" as="image" href="images/decor/tunnel.webp" media="(min-width: 701px)" />
 </head>
@@ -560,6 +561,30 @@
         <p class="locker__count" id="lockerCount" aria-live="polite"></p>
       </div>
     </section>
+
+    <!-- ===================== LIVRE D'OR (en direct) ===================== -->
+    <section id="livre" class="section section--book" data-menu="Le livre d'or">
+      <header class="sh">
+        <div class="sh__meta"><span class="sh__num">13</span><span class="sh__kicker">Après-match</span></div>
+        <h2 class="sh__title">Le livre d'or</h2>
+        <p class="sh__lead">Laisse ton mot à Arthur : écris, valide… et il s'affiche aussitôt dans le livre, pour tout le monde, en direct.</p>
+      </header>
+      <div class="book">
+        <form class="book__form" id="bookForm" autocomplete="off">
+          <p class="book__head">✍️ Signe le livre d'or</p>
+          <label class="book__field"><span>Ton prénom</span><input id="bookNom" name="nom" maxlength="40" required placeholder="Ex. : Mamie, Léo, le coach…" /></label>
+          <label class="book__field"><span>Ton message</span><textarea id="bookMsg" name="message" maxlength="500" rows="4" required placeholder="Joyeux anniversaire Arthur !"></textarea></label>
+          <label class="book__trap" aria-hidden="true">Site <input name="site" tabindex="-1" autocomplete="off" /></label>
+          <div class="book__row"><small id="bookCount">0 / 500</small><button class="btn" id="bookSend" type="submit">Valider ✓</button></div>
+          <p class="book__status" id="bookStatus" role="status" aria-live="polite"></p>
+        </form>
+        <div class="book__pages">
+          <div class="book__live"><i></i><span>En direct · <b id="bookTotal">0</b> mot<span id="bookPlural">s</span></span></div>
+          <ol class="book__list" id="bookList" aria-live="polite"></ol>
+          <p class="book__empty" id="bookEmpty">Le livre est encore vierge… sois le premier à signer !</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ===================== FINAL ===================== -->
@@ -600,5 +625,6 @@
   <script src="js/dog.js"></script>
   <script src="js/motion.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/livre.js"></script>
 </body>
 </html>
