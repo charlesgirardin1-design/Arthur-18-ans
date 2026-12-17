@@ -222,10 +222,10 @@ window.ARTHUR = {
   },
 
   // ---------- LA CARTE À GRATTER ----------
-  // ⚠️ À compléter : ce qu'Arthur découvre en grattant (son cadeau, une sortie, un indice…)
+  // Ce qu'Arthur découvre en grattant : un indice sur son cadeau (un bracelet)
   cadeau: {
-    titre: "Ton cadeau",
-    texte: "Une surprise t'attend… (texte à compléter)",
+    titre: "Indice cadeau 🎁",
+    texte: "Ni aux pieds, ni sur le dos… mais il ne quittera plus ton poignet.",
   },
 
   // ---------- LE CASIER N°18 ----------
