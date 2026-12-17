@@ -234,6 +234,6 @@ window.ARTHUR = {
   casier: {
     verrouille: false,
     titre: "Bienvenue chez les majeurs.",
-    texte: "Ce message t'attendait depuis longtemps. (texte secret à compléter)",
+    texte: "Aujourd'hui, tu passes chez les pros.\nJoue toujours avec le cœur du Parc, la patience de la terre battue et la ténacité d'un bulldog.\nIci c'est Paris… et ici, c'est chez toi. Le plus beau reste à jouer. ❤️💙",
   },
 };
