@@ -200,11 +200,7 @@ window.ARTHUR = {
   ],
 
   // ---------- MESSAGES POUR ARTHUR (famille, amis…) ----------
-  messages: [
-    { auteur: "La famille", texte: "Joyeux anniversaire champion ! 18 ans, et toujours le plus beau but de notre vie. ❤️" },
-    { auteur: "Les potes du foot", texte: "Majeur, vacciné, et toujours pas capable de faire une passe 😂 On t'aime frérot." },
-    { auteur: "Le club de tennis", texte: "Que ton année soit pleine d'aces et sans double faute !" },
-  ],
+  messages: [],
 
   // ---------- LE BILLET DE MATCH (au-dessus de la zone à gratter) ----------
   billet: {

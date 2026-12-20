@@ -2350,6 +2350,7 @@
      ================================================================= */
   (() => {
     const wall = $("#wall");
+    if (wall) {
     const NOTE_COLORS = ["#fff7a8", "#ffd1dc", "#c9f0ff", "#d7ffcf", "#ffe0b8"];
     const SKIP = /^(la|le|les|l'|du|de|des|d'|et|à|au|aux)$/i;
     const initials = a => (String(a).split(/\s+/).filter(w => w && !SKIP.test(w)).map(w => w[0]).join("").slice(0, 2) || String(a)[0] || "♥").toUpperCase();
@@ -2374,12 +2375,13 @@
     wall.addEventListener("keydown", e => {
       if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("note")) { e.preventDefault(); love(e.target); }
     });
+    }
     // flashs de téléphones dans la tribune
     const fl = $("#standFlashes");
     if (fl && !reduceMotion) fl.innerHTML = Array.from({ length: innerWidth < 640 ? 14 : 30 },
       () => `<i style="left:${zrnd(2, 98).toFixed(1)}%;top:${zrnd(4, 96).toFixed(1)}%;--d:${zrnd(3, 8).toFixed(1)}s;--w:${(-zrnd(0, 8)).toFixed(1)}s"></i>`).join("");
     // la tribune applaudit quand les messages arrivent
-    new IntersectionObserver(([en], io) => { if (en.isIntersecting) { io.disconnect(); setTimeout(() => SFX.cheer(0.35), 500); } }, { threshold: 0.3 }).observe(wall);
+    new IntersectionObserver(([en], io) => { if (en.isIntersecting) { io.disconnect(); setTimeout(() => SFX.cheer(0.35), 500); } }, { threshold: 0.3 }).observe(wall || $("#supporters"));
   })();
 
   /* =================================================================
